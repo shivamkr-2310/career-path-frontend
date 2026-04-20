@@ -1,10 +1,10 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 
-export default function Dashboard() {
+function DashboardContent() {
   const [userName, setUserName]         = useState('Alex');
   const [userLevel, setUserLevel]       = useState('');
   const [userStream, setUserStream]     = useState('');
@@ -297,5 +297,13 @@ export default function Dashboard() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function Dashboard() {
+  return (
+    <Suspense fallback={<div style={{ padding: '120px 20px', textAlign: 'center' }}>Loading dashboard...</div>}>
+      <DashboardContent />
+    </Suspense>
   );
 }
