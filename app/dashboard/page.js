@@ -28,7 +28,26 @@ function DashboardContent() {
     if (isLoaded && clerkUser) {
       setUserId(clerkUser.id);
       setUserName(clerkUser.firstName || clerkUser.fullName || 'User');
-      fetchHistory(clerkUser.id);
+      
+      // Sync Clerk user with backend
+      const syncUser = async () => {
+        try {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/sync-clerk`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              clerkId: clerkUser.id,
+              name: clerkUser.firstName || clerkUser.fullName || '',
+              email: clerkUser.primaryEmailAddress?.emailAddress || '',
+            }),
+          });
+          if (res.ok) {
+            fetchHistory(clerkUser.id);
+          }
+        } catch (err) { console.error('Failed to sync user:', err); }
+      };
+      
+      syncUser();
     }
 
     const user = JSON.parse(localStorage.getItem('user')) || {};
